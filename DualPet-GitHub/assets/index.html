@@ -1,0 +1,664 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DualPet · 陪讀小屋</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:22px;max-width:1060px;background:#f7f5ed;color:#213d38;font:16px/1.55 system-ui,"Microsoft JhengHei",sans-serif}header,.line,.row,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.line{justify-content:space-between}header{margin-bottom:20px}b.brand{font:bold 27px monospace;letter-spacing:-1px}i{font:700 12px monospace;letter-spacing:1px;color:#496c60}small,footer{color:#536b64;font-size:13px}button,input,select{font:inherit;color:inherit;border-radius:12px;padding:10px 14px;border:1px solid #d5dfd7;background:#fff}button{cursor:pointer;font-weight:650}button:hover{border-color:#246954;transform:translateY(-1px)}button:disabled{opacity:.5;cursor:default}nav{gap:4px}nav button{background:none;border:none;font-size:15px}.on,.main{background:#205949;color:white}.badge{background:#dff0dc;border-radius:30px;padding:6px 12px;font-size:14px}.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:18px}article{background:#fffefa;border:1px solid #e2e2d8;padding:22px;border-radius:22px;box-shadow:0 4px 0 #25393508}h2,h3,p{margin:0 0 12px}h2{font-size:22px}h3{font-size:17px}canvas{width:100%;display:block;image-rendering:pixelated;border-radius:14px;margin:15px 0;background:#ffe2b1}progress{width:100%;height:13px;accent-color:#25846c;display:block;margin:5px 0 13px}#hunger{accent-color:#ed9b50}.row>*{flex:1;white-space:nowrap}.row button{padding:11px 7px}#clock{text-align:center;font:bold clamp(48px,6vw,76px) monospace;letter-spacing:-3px;margin:18px auto}select{width:100%;margin:4px 0 10px}hr{border:0;border-top:1px solid #e7e7df;margin:18px 0}footer{margin:19px 0}#notice{color:#994219;font-weight:600}table{width:100%;text-align:center;border-collapse:collapse;margin:16px 0;font-size:14px}td,th{padding:9px 3px;border-bottom:1px solid #dde4da}#talk{background:#fff0cf;padding:10px 14px;border-radius:12px;margin:10px 0}#chart{display:flex;gap:5px;align-items:end;height:145px;text-align:center}#chart div{flex:1;font-size:12px}#chart span{background:#7bc1a6;border-radius:6px;display:block;margin:3px auto;width:80%}#nick{max-width:150px}#summary{padding:12px;background:#e7f3eb;border-radius:10px}[hidden]{display:none!important}@media(max-width:760px){body{padding:12px}.grid{grid-template-columns:1fr}article{padding:15px}nav{order:3;width:100%}nav button{flex:1;padding:9px 5px}#clock{margin:10px auto}header{margin-bottom:10px}}
+dialog{max-width:min(420px,92vw);text-align:center;color:#213d38;background:#fffdf6;border:0;border-radius:24px;padding:28px;box-shadow:0 15px 55px #16363145}dialog::backdrop{background:#123b35a8}#face{font:bold 30px monospace;color:#aa5125;padding:10px;background:#ffedc3;border-radius:16px;margin-bottom:18px}#preview{font-size:14px;padding:5px 12px}#sound{accent-color:#205949;width:17px;height:17px}#tip{font-weight:bold;color:#205949}#clock.done{color:#b04e27}#clock.rest{color:#317691}#soundmsg{display:block;color:#ab471c}#openlab{background:none;padding:3px 7px;margin:4px}dialog button{margin:4px}
+#shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.goods{padding:16px;background:#f5f2e8;border-radius:14px}.goods button{width:100%;margin-top:12px}.goods small{display:block}.goods b{font-size:18px}.gold{background:#ffe8ab;padding:4px 10px;border-radius:20px;font-weight:700}#receipt{color:#1b6044}#scene{width:auto;padding:5px;margin:0}#quick{width:100%;margin:10px 0;background:#fff0c9}#light{font-size:14px;font-weight:700}#times label{min-width:0}#times select{padding:8px}#times{gap:14px}nav button{white-space:nowrap}#face{margin-bottom:8px}dialog{max-height:90vh;overflow:auto}#finish button{padding:9px}#extend{background:#ffe8ab}#shelf .goods button:disabled{opacity:.65}
+
+article,.grid>*{min-width:0}#times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#times label{display:flex;flex-direction:column;white-space:normal;gap:6px;font-size:15px}
+#times select{display:block;width:100%;max-width:100%;min-width:0;margin:0 0 12px;padding:10px 6px}
+#filters{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}#filters button{padding:7px 12px;font-size:14px}
+#shelf{grid-template-columns:repeat(auto-fill,minmax(min(185px,100%),1fr))}
+.goods{display:flex;flex-direction:column;gap:6px}.goods small{flex:1}.goods button{margin-top:6px}.goods.equipped{background:#dff0dc}
+#wearPreview{max-width:360px;margin:8px auto 14px}#shopPreview{width:min(280px,100%);margin:0}
+#shopTop{display:flex;align-items:center;gap:18px;flex-wrap:wrap}#shopTop>div{flex:1;min-width:min(210px,100%)}
+#wearInfo{margin-bottom:10px;font-weight:600;color:#216850}
+@media(max-width:400px){#times{gap:8px}#times select{font-size:14px}.row{gap:6px}.row button{font-size:14px}nav{display:grid;grid-template-columns:1fr 1fr;width:100%}#chart{gap:1px}#chart div{font-size:10px}}
+@media(max-width:330px){#times{grid-template-columns:1fr}.row{flex-wrap:wrap}}
+
+#pawView{position:relative;background:#203c38;aspect-ratio:4/3;overflow:hidden;border-radius:16px;margin:14px 0}
+#pawView video,#pawOverlay{position:absolute;width:100%;height:100%;object-fit:fill;inset:0;margin:0;border-radius:0}
+#pawView video{transform:scaleX(-1)}
+#pawView #pawOverlay{background:transparent;pointer-events:none}#pawView video{visibility:visible}
+#pawView:before{content:'開啟鏡頭，讓小貓來到你身邊';position:absolute;inset:45% 0 auto;text-align:center;color:#fff}
+#pawPlay{grid-template-columns:minmax(0,1.9fr) minmax(245px,1fr)}
+@media(max-width:780px){#pawPlay{grid-template-columns:1fr}}
+#pawStatus{background:#fff0cf;padding:12px;border-radius:12px;min-height:52px;margin:12px 0}#pawCat{image-rendering:pixelated}
+#pawNav:not(.on){background:#fff0cf}#pawView canvas{image-rendering:auto}
+@media(max-width:940px){header nav{width:100%;order:3}nav button{flex:1;padding:8px 4px}}
+@media(max-width:490px){header nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}nav button{font-size:14px}}
+</style>
+<header><b class="brand">DualPet Plus <i> / UNO Q</i></b><nav><button class="on">陪讀小屋</button><button>成長日記</button><button>商店</button><button>任務</button><button id="pawNav">隔空摸頭</button></nav><span class="badge" id="link">連線中</span></header>
+<div id="notice" role="status"></div>
+<section class="grid">
+<article><div class="line"><h2 id="name">小麥</h2><span class="badge" id="lv">Lv. —</span></div>
+<div class="line"><span id="cash" class="gold">金幣 —</span><select id="scene" aria-label="房間光線"><option value="auto">自動日夜</option><option value="day">白天</option><option value="sunset">黃昏</option><option value="night">夜晚</option></select></div>
+<canvas width="160" height="80" id="room" aria-label="隨板端狀態變化的像素貓咪"></canvas>
+<div class="line"><strong id="mood">等待板子回應</strong><small id="load"></small></div>
+<div id="light"></div><div id="talk">摸摸小貓，看看板子上的表情。</div>
+<div class="line">心情 <b id="j"></b></div><progress id="joy" max="100"></progress>
+<div class="line">飢餓程度 <b id="h"></b></div><progress id="hunger" max="100"></progress>
+<div class="row"><button data-do="feed">餵點心</button><button class="main" data-do="pet">摸摸頭</button><button data-do="sleep">哄睡</button></div></article>
+<article><i>FOCUS TIMER</i><h2 id="heading">一起讀一回</h2>
+<div id="times" class="row"><label>專注時間<select id="duration"><option value="10">10 秒示範</option></select></label><label>休息時間<select id="breakTime"></select></label></div>
+<div class="line"><label><input type="checkbox" id="sound" checked> 完成提示音</label><button id="preview">試聽 ♪</button></div><small id="soundmsg"></small><div id="clock">25:00</div><progress id="elapsed" max="1" value="0"></progress>
+<div class="row"><button id="go" class="main">開始陪讀</button><button id="reset">重設</button></div>
+<button id="quick">先讀 5 分鐘 →</button><p id="tip"></p><small>計時由 UNO Q 負責。完成時板上小貓會跳躍，狀態燈會變色。保留網頁可聽到提示音。</small>
+<hr><div class="line"><b>今日目標</b><small id="goal"></small></div><progress id="daily" max="60"></progress>
+<div id="reward"></div><hr><small id="next"></small></article></section>
+<section class="grid" hidden><article><h2>近七天陪讀</h2><small>單位為分鐘，依完成日期統計</small><div id="chart"></div><hr><h3>最近完成的回合</h3><div id="journal"></div></article>
+<article><h2>我的小貓</h2><div class="row"><input id="nick" maxlength="10" aria-label="貓咪名字"><button id="rename">改名字</button></div><hr><h3>陪讀獎勵</h3><canvas id="wearPreview" width="160" height="80" aria-label="即時試穿"></canvas><div id="wearInfo"></div><select id="wear" aria-label="配件"></select><p>完成 1 回解鎖紅領巾，3 回解鎖小皇冠。可同時戴皇冠與紅領巾，商店帽子也可搭紅領巾。</p><small>正式完成一回獲得 5 XP，10 秒示範不計分。名字和配件保存在此瀏覽器。</small></article></section>
+<section hidden><article><div class="line"><h2>小麥雜貨店</h2><span class="gold" id="balance"></span></div><div id="shopTop"><canvas id="shopPreview" width="160" height="80" aria-label="小屋即時預覽"></canvas><div><b>20 種小禮物</b><p>食物買了就吃，裝飾品只要買一次。點「使用」能重新穿戴或佈置小屋。</p><small>頭飾擇一，紅領巾可疊穿。四種家具可一起擺放。</small></div></div><div id="filters"></div>
+<p id="receipt" role="status"></p><div id="shelf"></div><hr><small>配件與布景只在網頁呈現。選小皇冠會收起商店帽子，已買的帽子仍保留。</small></article></section>
+<section class="grid" hidden><article><i>DAILY GOAL</i><h2>今天陪讀 60 分鐘</h2><p id="today"></p><progress id="task" max="60"></progress><h3>今天的加碼</h3><p id="bonus"></p><small>依台灣時間每天重算。10 秒示範與休息不累計。</small></article>
+<article><h2>金幣怎麼拿？</h2><p>每完成一回，專注 1 分鐘得 1 枚金幣。單回達 25 分鐘，加送 5 枚。</p><p>完成 5 分鐘後，按「再讀 10 分鐘」，完成加讀可拿 15 枚。</p><p>每天首次累積滿 60 分鐘，再得 50 枚。</p><button id="startSmall" class="main">回小屋先讀 5 分鐘</button></article></section>
+<section id="pawPlay" class="grid" hidden>
+<article><div class="line"><h2>隔空摸頭</h2><i>SIDE STROKE</i></div>
+<div class="row"><button class="main" id="pawStart">開啟鏡頭</button><button id="pawStop" disabled>關閉鏡頭</button></div>
+<div id="pawView"><video muted autoplay playsinline id="pawVideo"></video><canvas id="pawOverlay" width="640" height="480"></canvas></div>
+<div id="pawStatus" role="status">先把手移出鏡頭，等小麥準備好再摸摸牠。</div>
+<label class="line" style="gap:12px;margin:10px 0">手部範圍<input id="handWidth" type="range" min="70" max="145" value="100" style="min-width:0;flex:1;accent-color:#216453"></label>
+<small>手指被切掉就往右調，露出太多背景就往左調。換位置時，讓手離開畫面一秒重新記錄背景。</small><br>
+<small>按下開啟後才使用鏡頭。影像只在筆電本機辨識，切換分頁會關閉鏡頭。載入模型需要網路。</small></article>
+<article><div class="line"><h2 id="pawName">小貓</h2><span class="badge" id="pawXP"></span></div>
+<canvas id="pawCat" width="160" height="80" aria-label="桌寵回應"></canvas>
+<div class="line"><b id="pawMood"></b><span>心情 <b id="pawJoy"></b> / 100</span></div><progress max="100" id="pawBar"></progress>
+<div class="line"><span>本頁已送出隔空摸頭</span><b id="pawCount">0</b></div>
+<hr><h3>小麥會靠過來</h3><p>手腕留在畫面側邊，指尖朝向另一側，沿著額頭慢慢滑過，牠會閉眼、低頭再往上蹭。</p><p>從側邊用指腹搔耳根，牠會朝你的手歪頭。想揉耳尖，試著讓拇指在前、食指在後。</p><p>輕滑一下或停半秒。移開手，等約 3 秒再摸一次。每次心情 +10，最高 100，另加 1 XP。</p>
+<button data-do="pet">手動摸頭</button></article></section>
+<dialog id="finish" aria-labelledby="headline"><div id="face">✦ ฅ^•ﻌ•^ฅ ✦</div><h2 id="headline"></h2><p id="note"></p><b>想怎麼陪小貓？</b><div class="row"><button data-do="feed">餵點心</button><button data-do="pet">摸摸頭</button><button data-do="sleep">哄睡</button></div><p role="status" id="feedback"></p><button hidden id="extend">再讀 10 分鐘 · 完成得 15 枚</button><button class="main" id="take"></button><button id="dismiss">知道了</button></dialog>
+<footer>DualPet　·　保持 UNO Q 供電及程式運作，關閉網頁仍會計時。</footer>
+<script>
+const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)];
+let s={},online=false,db={name:'小麥',wear:0,study:[],seen:0};
+try{Object.assign(db,JSON.parse(localStorage.dualpet3||'{}'))}catch{}
+function save(){try{localStorage.dualpet3=JSON.stringify(db)}catch{$('notice').textContent='瀏覽器無法儲存紀錄'}}
+all('nav button').forEach((b,i)=>b.onclick=()=>{all('nav button').forEach(x=>x.classList.toggle('on',x===b));all('section').forEach((x,j)=>x.hidden=i!==j);render()});
+const day=t=>new Date(t).toLocaleDateString('sv-SE');
+function render(){
+ $('name').textContent=db.name;$('nick').value=db.name;
+ let total=0;$('chart').innerHTML='';
+ for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);total=db.study.filter(r=>day(r.t)===day(d)).reduce((n,r)=>n+r.m,0);
+ $('chart').innerHTML+='<div>'+total+'<span style="height:'+Math.min(92,2+total*1.4)+'px"></span>'+ (d.getMonth()+1)+'/'+d.getDate()+'</div>'}
+ $('goal').textContent=total+' / 60 分鐘';$('daily').value=total;
+ $('journal').replaceChildren(...db.study.slice(-8).reverse().map(r=>{let p=document.createElement('p');p.textContent=day(r.t)+' · '+r.m+' 分鐘';return p}));
+ if(!db.study.length)$('journal').textContent='完成第一回正式陪讀後，這裡就會出現紀錄。';
+ $('reward').textContent='累積 '+db.study.length+' 回　'+(db.study.length<1?'再 1 回解鎖紅領巾':db.study.length<3?'再 '+(3-db.study.length)+' 回解鎖皇冠':'配件全部解鎖');
+ $('wear').replaceChildren(...['卸下全部配件','紅領巾','小皇冠','小皇冠＋紅領巾'].map((n,i)=>{let o=new Option(n,i);o.disabled=db.study.length<[0,1,3,3][i];return o}));$('wear').value=db.wear;
+
+}
+$('rename').onclick=()=>{db.name=$('nick').value.trim()||'小麥';save();render()};
+$('wear').onchange=e=>{
+ db.wear=+e.target.value;save();
+ if(db.wear!==1 && s.hat && online)send('clearhat');
+ art()
+};render();
+let end=0,left=0,busy=false;
+for(let i=1;i<=60;i++){
+ $('duration').add(new Option(i+' 分鐘',i*60));
+ if(i<=30)$('breakTime').add(new Option(i+' 分鐘',i));
+}
+$('duration').value='1500';$('breakTime').value='5';
+$('scene').value=db.scene||'auto';$('scene').onchange=()=>{db.scene=$('scene').value;save()};
+const goods={
+ fish:['🐟 小魚乾','飢餓 −40，心情 +5','食物'],milk:['🥛 鮮奶','飢餓 −20，心情 +20','食物'],
+ tuna:['🥫 鮪魚罐頭','飢餓 −45，心情 +10','食物'],chicken:['🍗 雞肉餐','飢餓 −60，心情 +15','食物'],pudding:['🍮 貓咪布丁','飢餓 −10，心情 +35','食物'],
+ bow:['🎀 蝴蝶結','莓果紅緞帶','頭飾'],berry:['🍓 草莓帽','紅通通的小草莓','頭飾'],bunny:['🐰 兔耳朵','粉白長耳朵','頭飾'],frog:['🐸 青蛙帽','圓眼綠蛙','頭飾'],wizard:['🪄 魔法帽','綴著金星的紫帽','頭飾'],sailor:['⚓ 水手帽','海軍藍白帽','頭飾'],
+ plant:['🪴 小盆栽','窗台旁的多肉','家具'],lampdecor:['🍄 蘑菇燈','書堆上的暖光','家具'],plush:['🧸 小熊玩偶','右下角的小夥伴','家具'],mat:['🧶 海鹽地毯','薄荷色條紋','家具'],
+ sakura:['🌸 櫻花房','粉牆與飄落花瓣','房間'],stars:['🌠 星空房','深藍星光','房間'],ocean:['🐚 海洋房','泡泡與游動的魚','房間'],forest:['🌳 森林房','青綠山林與藤蔓','房間'],snow:['❄️ 雪景房','冰藍牆面與飄雪','房間']};
+const shopButtons={},filters={};let filter='全部';
+for(const cat of ['全部','食物','頭飾','家具','房間','已擁有']){
+ const b=document.createElement('button');b.textContent=cat;filters[cat]=b;
+ b.onclick=()=>{filter=cat;shop()};$('filters').append(b)
+}
+for(const [id,[title,desc]] of Object.entries(goods)){
+ const card=document.createElement('div');card.className='goods';card.innerHTML='<b>'+title+'</b><small>'+desc+'</small>';
+ const button=document.createElement('button');shopButtons[id]=button;
+ button.onclick=async()=>{
+  if(await send(id) && goods[id][2]==='頭飾' && db.wear>=2){
+    db.wear=db.wear%2;save();$('wear').value=db.wear
+  }
+ };card.append(button);$('shelf').append(card)
+}
+function shop(){
+ if(!s.prices)return;
+ for(const [k,b] of Object.entries(filters))b.classList.toggle('on',k===filter);
+
+ $('cash').textContent=$('balance').textContent='金幣 '+s.coins;
+ $('receipt').textContent=filter==='已擁有'&&!s.owned.length?'尚未收藏裝飾品。':s.receipt||'選個禮物送給小貓吧。';
+ $('light').textContent='板上 RGB　'+['待機 · 熄燈','專注 · 綠燈','休息 · 藍燈','暫停 · 黃燈','完成 · 彩色輪替','肚子餓 · 紅燈'][s.lamp];
+ $('task').value=$('daily').value=s.minutes;$('today').textContent=$('goal').textContent=s.minutes+' / 60 分鐘';
+ $('bonus').textContent=s.bonus?'已獲得 50 枚金幣！':'還差 '+(60-s.minutes)+' 分鐘就能獲得 50 枚金幣。';
+ for(const [id,b] of Object.entries(shopButtons)){
+  const active=(s.hat===id&&db.wear<2)||s.room===id||(goods[id][2]==='家具'&&s[id]);
+  b.parentElement.hidden=filter==='已擁有'?!s.owned.includes(id):filter!=='全部'&&goods[id][2]!==filter;
+  b.parentElement.classList.toggle('equipped',!!active);
+  b.textContent=s.owned.includes(id)?active?'收起':'使用':(s.coins<s.prices[id]?'還差 '+(s.prices[id]-s.coins)+' 枚':'購買 · '+s.prices[id]+' 枚')
+ }
+}
+function controls(){
+ all('[data-do]').forEach(b=>b.disabled=busy||!online);
+ $('go').disabled=$('reset').disabled=busy||!online;
+ $('duration').disabled=busy||!online||!!left||done;
+ $('breakTime').disabled=$('duration').disabled||$('duration').value==='10';
+ $('quick').disabled=$('startSmall').disabled=busy||!online||!!left||done;
+ for(const [id,b] of Object.entries(shopButtons))b.disabled=busy||!online||(!s.owned.includes(id)&&s.coins<s.prices[id]);
+ for(const id of ['extend','dismiss','take'])$(id).disabled=busy||!online
+}
+async function api(p,method='GET'){let r=await fetch('/api/'+p,{method,cache:'no-store',signal:AbortSignal.timeout(4000)});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
+async function send(k){busy=true;controls();try{await api(k,'POST');return true}catch(e){$('notice').textContent='指令送出失敗 '+e.message;return false}finally{busy=false;controls()}}
+all('[data-do]').forEach(b=>b.onclick=()=>{send(b.dataset.do)});
+
+let ctxAudio,rest=false,done=false;
+const baseTitle=document.title;
+$('sound').checked=db.sound!==false;
+function prepareSound(){
+ try{
+  ctxAudio??=new (window.AudioContext||window.webkitAudioContext)();
+  $('soundmsg').textContent='';
+  return ctxAudio.resume().catch(()=>{$('soundmsg').textContent='音效未啟用，請點試聽。'})
+ }catch{$('soundmsg').textContent='這個瀏覽器無法播放提示音，仍會跳出完成視窗。';return Promise.resolve()}
+}
+function chime(preview=false){
+ if(!ctxAudio||ctxAudio.state!=='running'){ $('soundmsg').textContent='無法播放，請檢查分頁音效設定。';return }
+ let tones=rest?[784,659,523]:[523,659,784,1047];
+ for(let j=0;j<(preview?1:2);j++)tones.forEach((hz,i)=>{
+  const t=ctxAudio.currentTime+.04+i*.19+j*1.18,o=ctxAudio.createOscillator(),g=ctxAudio.createGain();
+  o.frequency.value=hz;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.02);
+  g.gain.exponentialRampToValueAtTime(.0001,t+.55);o.connect(g);g.connect(ctxAudio.destination);
+  o.start(t);o.stop(t+.57);
+ })
+}
+$('preview').onclick=()=>prepareSound().then(()=>chime(true));
+$('sound').onchange=()=>{db.sound=$('sound').checked;save();if(db.sound)prepareSound()};
+
+const reactions={'吃點心':'正在吃點心，飢餓 '+ '↓','被摸摸':'呼嚕呼嚕，好開心！','睡覺':'正在打盹，晚安。'};
+function display(){
+ $('feedback').textContent=s.mood==='開心跳跳'?'看板子上的小貓跳舞！':(reactions[s.mood]||s.mood)+'　·　'+s.xp+' XP';
+ if(s.error)$('feedback').textContent='板端連線異常 '+s.error;
+
+ rest=s.rest;done=s.state==='done';end=s.state==='running';left=s.left;
+ if(s.state!=='idle'){$('duration').value=s.duration;$('breakTime').value=s.rest_seconds/60}
+ shop();
+ const demo=s.duration===10,dur=rest?(demo?5:s.rest_seconds):+$('duration').value;
+ let t=done?0:left||dur;
+ let digits=[Math.floor(t/60),t%60].map(x=>String(x).padStart(2,'0')).join(':');
+ $('clock').textContent=digits;$('clock').className=done?'done':rest?'rest':'';
+ $('elapsed').value=1-t/dur;
+ $('heading').textContent=rest?'小貓伸展時間':'一起讀一回';
+ $('tip').textContent=done?(rest?'休息結束！':demo?'示範完成！':'完成！ +5 XP · +'+s.earned+' 金幣'):left?(end?'UNO Q 計時中':'已暫停'):'';
+ document.title=done?$('tip').textContent+' · DualPet':left?digits+(rest?' 休息':' 陪讀')+' · DualPet':baseTitle;
+ $('go').textContent=end?'暫停':left?'繼續':done?'再讀一回':'開始陪讀';
+ if(!done&&$('finish').open)$('finish').close();
+ if(done&&db.seen!==s.event){
+  db.seen=s.event;save();
+  $('headline').textContent=$('tip').textContent;
+  $('note').textContent=db.name+(rest?'伸了個懶腰，要再讀一回嗎？':demo?'陪你完成 10 秒體驗，本回不計分。':'陪你完成 '+dur/60+' 分鐘，起來走走吧！');
+  $('take').textContent=rest?'開始下一回':demo?'休息 5 秒':'休息 '+s.rest_seconds/60+' 分鐘';
+  $('extend').hidden=rest||s.duration!==300;
+  if(!$('finish').open)$('finish').showModal();
+  if($('sound').checked)chime()
+ }
+}
+async function launch(dur){
+ if($('sound').checked)prepareSound();
+ if(dur!==10 && !await send('break'+$('breakTime').value))return;
+ await send('focus'+dur)
+}
+$('quick').onclick=$('startSmall').onclick=()=>{all('nav button')[0].click();launch(300)};
+$('extend').onclick=()=>{if($('sound').checked)prepareSound();$('finish').close();send('extend')};
+$('go').onclick=()=>{if(!left)return launch(+$('duration').value);if($('sound').checked)prepareSound();send(end?'pause':'resume')};
+$('reset').onclick=()=>send('reset');
+$('duration').onchange=()=>{display();controls()};
+$('dismiss').onclick=()=>{$('finish').close();send('reset')};
+$('finish').oncancel=()=>send('reset');
+$('take').onclick=()=>{if($('sound').checked)prepareSound();$('finish').close();send(rest?'focus'+s.duration:'rest')};
+controls();
+async function poll(){
+ try{
+ let z=await api('state');if(z.version!==6 || !z.prices?.bunny)throw Error('等待啟動');s=z;online=true;
+ const seen=new Set(db.study.map(r=>r.t));
+ const fresh=s.records.filter(r=>!seen.has(r.t));
+ if(fresh.length){db.study.push(...fresh);db.study.sort((a,b)=>a.t-b.t);save();render()}
+ display();
+ $('link').textContent=s.error?'Bridge 異常':'● 板子已連線';$('notice').textContent=s.error||s.warning||'';
+ $('lv').textContent='Lv. '+(1+Math.floor(s.xp/5))+' · '+s.xp+' XP';$('next').textContent='再互動 '+(5-s.xp%5)+' 次升級。每次免費餵食、摸頭或哄睡可得 1 XP。';
+ $('j').textContent=$('joy').value=s.joy;$('h').textContent=$('hunger').value=s.hunger;
+ $('pawName').textContent=db.name;$('pawMood').textContent=s.mood;$('pawBar').value=$('pawJoy').textContent=s.joy;$('pawXP').textContent=s.xp+' XP';
+ $('mood').textContent=s.mood;$('load').textContent='CPU '+(s.cpu??'—')+'%　RAM '+(s.ram??'—')+'%';
+ $('talk').textContent=reactions[s.mood]|| (done?'完成啦！看看板子上的我。':end&&rest?'起來伸展一下，讓眼睛休息。':end?'我陪你讀，慢慢來。':({'吃點心':'喵！這一口剛剛好。','被摸摸':'呼嚕呼嚕，再一下！','睡覺':'我瞇一下，你繼續加油。','CPU 忙碌':'呼，今天的運算量好大。','記憶體吃緊':'腦袋快裝不下啦！'}[s.mood]||(s.hunger>=70?'肚子咕嚕叫了。':end?'我陪你讀，慢慢來。':'今天一起專心幾分鐘吧！')));
+ }catch(e){online=false;$('link').textContent='未連線';$('notice').textContent='請從 UNO Q 網址開啟。資料暫停更新 · '+e.message}
+ finally{controls();setTimeout(poll,350)}
+}poll();
+const roomCtx=$('room').getContext('2d'),sprite=document.createElement('canvas');
+sprite.width=160;sprite.height=80;
+const spriteCtx=sprite.getContext('2d'),phrases={head:'呼嚕呼嚕，好舒服～',ear:'喵！耳朵好癢！',cheek:'最喜歡你了！'};
+let ctx=roomCtx,catY=0,touchFace='',touchUntil=0;
+
+let earSide=0,earPressure=0;
+const pose={x:0,y:0,a:0,weight:0,last:0,start:0,active:false};
+function lean(now,hit,x){
+ const dt=Math.max(0,Math.min(80,now-pose.last||40));pose.last=now;
+ if(hit&&!pose.active)pose.start=now;
+ pose.active=!!hit;
+ const time=(now-pose.start)/1000,top=hit==='head';
+ const dir=hit?Math.max(-1,Math.min(1,(x-81)/16)):0;
+ const swell=Math.sin(time*5.2),press=2.9*Math.exp(-5*time);
+ const k=1-Math.exp(-dt/(hit?105:210));
+ const target={x:dir*(top?1.8:3.1+.55*swell),a:dir*(top?.048:.142+.025*swell),
+  y:hit?(top?press-1+.65*swell:-.65+.6*swell):0,weight:hit?1:0};
+ for(const key in target)pose[key]+=(target[key]-pose[key])*k
+}
+function localHead(u,v){
+ const x=(u-320)/5-pose.x,y=(v-103)/5-catY-43-pose.y,c=Math.cos(pose.a),d=Math.sin(pose.a);
+ return [81+x*c+y*d,43-x*d+y*c]
+}
+function earRow(side,i){
+ const bend=side===earSide?Math.round(earPressure*(10-i)/10):0;
+ return [ (side<0?61:99-i)+side*bend,15+i,i+2 ]
+}
+function box(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function art(){
+ const face=performance.now()<touchUntil?touchFace:s.mood==='被摸摸'?'head':'';
+
+ const t=Math.floor(Date.now()/350),ink='#503b40',fur='#fcaf58',milk='#fff1ce',red='#d55343',wood='#b76e4c',green='#39856d',asleep=!face&&s.mood==='睡覺',y=pose.weight>.05?0:face?(face==='ear'?0:1):s.mood==='開心跳跳'?-Math.round(8*Math.abs(Math.sin(Date.now()*Math.PI/1000))):asleep?8:t%6<3?1:0;
+ const hr=new Date().getHours(),scene=db.scene&&db.scene!=='auto'?db.scene:hr<6||hr>=19?'night':hr>=17?'sunset':'day';
+ const night=scene==='night',dusk=scene==='sunset',pink=s.room==='sakura',stars=s.room==='stars';
+ const ocean=s.room==='ocean',forest=s.room==='forest',snow=s.room==='snow';
+ const sky=night?'#2d386d':dusk?'#fc946c':'#93d7dc';
+ box(0,0,160,80,ocean?(night?'#205879':'#8cd9dd'):forest?(night?'#36585c':'#b3d59b'):snow?(night?'#42587c':'#c2d9ef'):stars?'#404675':pink?(night?'#926482':'#ffd7df'):night?'#655878':dusk?'#f5ae81':'#ffdfac');
+ for(let i=0;i<160;i+=12)box(i,0,1,66,'#56253515');
+ if(stars)for(let i=0;i<18;i++){let a=(i*23+4)%160,b=3+(i*17)%31;box(a,b,1,2,'#fff3a4');box(a-1,b,3,1,'#fff3a4')}
+ if(ocean){
+  for(let i=0;i<11;i++){let x=(i*29)%159,y=56-(t+i*11)%58;box(x,y,3,1,milk);box(x,y+2,3,1,milk);box(x-1,y+1,1,1,milk);box(x+3,y+1,1,1,milk)}
+  let x=(t*2)%170-7;box(x,8,8,4,'#fa895a');box(x-3,7,3,6,red);box(x+6,9,1,1,ink)
+ }
+ if(forest)for(let i=0;i<16;i++){let x=10*i+1;let n=(i*7)%14+2;box(x,0,1,n,green);box(x-3,n-3,4,3,'#528f56');box(x+1,n,4,3,'#669f56')}
+ if(snow)for(let i=0;i<28;i++){let x=i*37%160,y=(i*7+t)%60;box(x,y,3,1,'#fff');box(x+1,y-1,1,3,'#fff')}
+ box(0,61,160,19,'#c98a65');for(let i=62;i<80;i+=7)box(0,i,160,1,wood);
+ box(10,6,44,39,wood);box(12,8,40,34,sky);box(37,dusk?24:12,7,7,'#fff3a4');
+ if(night){box(40,11,5,6,sky);for(let i=0;i<12;i++)box(13+i*3,10+(9*i)%19,1,1,milk)}
+ else
+ for(let x of [14,32]){box(x,23,12,3,'#fff');box(x+4,21,4,3,'#fff')}
+ for(let i=12;i<52;i+=4)box(i,33+i%7,4,7-i%7,'#6eb290');
+ if(night)box(12,30,40,11,'#1d4458');
+ box(31,7,2,36,milk);box(11,27,42,2,milk);box(7,42,50,3,wood);
+ box(109,29,46,3,wood);for(let i=0;i<6;i++){let h=10+i%3*3;box(113+i*5,29-h,4,h,[red,green,'#e79a43'][i%3]);box(113+i*5,32-h,4,1,milk)}
+ box(145,21,7,8,'#fff8df');box(147,15,2,6,green);box(144,14,4,3,green);box(149,12,3,5,green);
+ box(35,66,92,7,'#9f5843');box(39,63,84,9,'#f49669');box(45,65,72,5,'#ffd191');
+ for(let i=0;i<7;i++){box(21,49-i*2,2,5,green);box(21+(i%2?2:-5),47-i*2,5,4,green)}
+ box(14,50,16,11,'#de7956');box(12,48,20,3,wood);
+ box(124,57,23,5,green);box(127,53,21,4,red);box(125,49,19,4,milk);
+ if(s.mat){box(35,66,92,7,'#255e6c');box(39,63,84,9,'#6fcac1');for(let y of [65,69])box(40,y,82,1,milk)}
+ if(s.lampdecor){box(125,33,18,16,'#ffcb5580');box(132,39,5,10,milk);box(126,37,17,5,red);box(129,34,11,4,red);for(let x of [128,135,140])box(x,38,2,2,milk)}
+ if(s.plush){for(let x of [127,141])box(x,57,5,5,wood);box(128,60,17,10,'#935a44');box(131,69,12,7,'#ac6449');box(133,65,7,4,milk);for(let x of [131,140])box(x,63,2,2,ink);box(135,65,3,2,ink);box(133,70,7,2,red)}
+ if(s.plant){box(40,56,11,8,'#b15c50');box(39,55,13,3,milk);box(44,46,3,10,green);box(40,49,5,5,'#6fb45e');box(46,47,5,6,'#459862')}
+ if(pink)for(let i=0;i<18;i++){let a=(i*27+Math.round(3*Math.sin(t/4+i)))%160,b=(i*13+t)%63;box(a,b,3,1,'#fff4fa');box(a+1,b+1,2,1,'#f2749e')}
+ ctx=spriteCtx;ctx.clearRect(0,0,160,80);catY=y;ctx.save();ctx.translate(0,y);
+ box(93,55,16,5,ink);box(105,47+t%3,6,12-t%3,ink);box(96,56,13,2,fur);box(107,49+t%3,2,8-t%3,fur);
+ box(66,44,29,22,ink);box(68,46,25,18,fur);box(75,50,11,14,milk);
+ for(let x of [65,85]){box(x,62,11,5,ink);box(x+2,62,7,3,milk)}
+ ctx.save();ctx.translate(81+pose.x,43+pose.y);ctx.rotate(pose.a);ctx.translate(-81,-43);
+ for(let i=0;i<11;i++){for(const side of [-1,1]){const [x,ey,width]=earRow(side,i);box(x,ey,width,1,ink);if(i>3)box(x+2,ey,i-2,1,fur)}}
+ box(60,25,42,21,ink);box(57,31,48,12,ink);box(64,44,34,5,ink);
+ box(62,27,38,17,fur);box(59,32,44,10,fur);box(65,42,32,5,fur);
+ for(let i=-1;i<=1;i++)box(79+i*5,27,3,i?4:6,wood);
+ box(73,39,16,7,milk);
+ for(let x of [69,90]){
+  if(pose.weight>.12&&face!=='cheek'){
+   const lid=pose.weight<.48?2:1;
+   box(x-2,36,2,1,ink);box(x,37,4,lid,ink);box(x+4,36,2,1,ink)
+  }else if(face==='cheek'){
+   for(let [k,row] of ['0110110','1111111','1111111','0111110','0011100','0001000'].entries())
+    for(let j=0;j<7;j++)if(row[j]==='1')box(x+j-2,33+k,1,1,'#e02750')
+  }else if(face){
+   box(x-2,36,2,2,ink);box(x,34,4,2,ink);box(x+4,36,2,2,ink);
+   if(face==='ear'){box(x-2,35,2,1,ink);box(x+4,35,2,1,ink)}
+  }else box(x,36,4,asleep||t%12===0?1:4,ink);
+  box(x-2,40,face?8:6,face?3:2,face?'#fc7180':'#ff8069')
+ }
+ box(80,39,3,2,ink);
+ if(pose.weight>.12&&face!=='cheek'){
+  box(81,41,1,2,ink);box(78,43,3,1,ink);box(82,43,3,1,ink);
+  box(77,42,1,1,ink);box(85,42,1,1,ink)
+ }else if(face==='ear'){box(77,41,9,4,ink);box(78,44,7,2,ink);box(79,43,5,2,'#fd8494')}
+ else if(face){box(77,41,2,2,ink);box(79,43,5,2,ink);box(84,41,2,2,ink);if(face==='cheek')box(80,45,3,1,'#e06571')}
+ else{box(79,42,2,1,ink);box(82,42,2,1,ink)}
+ const scarf=db.wear===1||db.wear===3,hat=db.wear>=2?'crown':s.hat;
+
+ if(hat==='crown'){box(70,18,22,8,'#bc7410');box(71,18,20,6,'#ffd549');for(let x of [70,79,88]){box(x,13,4,7,'#ffcd21');box(x,12,4,2,'#fff391')}box(79,20,4,3,red)}
+ else if(hat==='bunny'){for(let x of [68,87]){box(x,10,7,16,milk);box(x+1,8,5,3,milk);box(x+2,11,3,12,'#fa97a9')}box(69,23,24,4,milk)}
+ else if(hat==='frog'){box(67,18,28,9,'#6abf61');for(let x of [69,86]){box(x,13,7,7,green);box(x+1,14,5,5,milk);box(x+2,15,3,3,ink)}box(78,21,6,1,ink)}
+ else if(hat==='wizard'){for(let j=0;j<15;j++)box(81-Math.floor(j*.7),9+j,2+Math.floor(j*1.3),1,'#6649a4');box(67,23,29,4,'#413171');box(73,21,17,2,'#ee9c33');box(79,16,5,1,milk);box(81,14,1,5,milk)}
+ else if(hat==='sailor'){box(68,15,26,7,milk);box(70,21,22,5,'#234e85');box(79,16,4,4,'#e7aa27');box(73,24,16,1,milk)}
+ else  if(hat==='bow'){box(86,21,6,6,red);box(95,21,6,6,red);box(91,22,5,4,'#ff96a4');box(90,27,2,4,red);box(95,27,2,4,red)}
+ else if(hat==='berry'){box(69,18,24,8,'#d54659');box(74,14,14,5,'#d54659');box(76,13,10,3,green);box(80,10,2,4,green);for(let i=0;i<5;i++)box(72+i*4,20+i%2*2,1,2,milk)}
+ ctx.restore();
+ if(scarf){box(64,48,33,6,'#ae2434');box(65,49,30,2,'#fa4351');box(89,52,6,10,red);box(89,58,6,2,milk)}
+ $('wearInfo').textContent='目前穿戴 · '+([hat==='crown'?'小皇冠':goods[hat]?.[0],scarf?'紅領巾':''].filter(Boolean).join(' ＋ ')||'原來的樣子');
+ if(end&&!rest&&!reactions[s.mood]){box(64,53,34,12,wood);box(65,52,15,11,milk);box(82,52,15,11,milk);for(let i=0;i<3;i++)box(67,54+i*3,10,1,wood)}
+ if(s.mood==='吃點心'){box(73,52,17,6,red);box(75,50,13,3,milk)}
+ if(face){box(107,20,5,5,red);box(114,20,5,5,red);box(109,24,8,4,red);box(111,28,4,2,red)}
+ if(!face&&(asleep||s.cpu>=80||s.ram>=85)){ctx.fillStyle=ink;ctx.font='bold 9px monospace';ctx.fillText(asleep?'Z z':'!!',105,22-t%3)}
+ ctx.restore();ctx=roomCtx;ctx.drawImage(sprite,0,0);
+ for(const id of ['wearPreview','shopPreview','pawCat'])$(id).getContext('2d').drawImage($('room'),0,0)
+}art();setInterval(art,100)
+// Pixel coordinates are relative to the dressed cat, including its bounce.
+function region(x,y){
+ if(x>=59&&x<=72&&y>=13&&y<25)return 'ear';
+ if(x>=90&&x<=103&&y>=13&&y<25)return 'ear';
+ if(x>=60&&x<=102&&y>=22&&y<=34)return 'head';
+ if(x>=69&&x<=93&&y>=15&&y<22&&(db.wear>=2||s.hat))return 'head';
+ if(y>34&&y<45&&((x>=56&&x<=69)||(x>=93&&x<=106)))return 'cheek';
+ return ''
+}
+function makeTouch(){
+ let from=null,lastHit=-10000,cool=-1,anchor=0,locked=false;
+ return (now,hit,x)=>{
+  if(now-lastHit>240){from=null;locked=false}
+  if(!hit)return {face:'',reward:false};
+  lastHit=now;
+  if(from===null){from=now;anchor=x}
+  let reward=false;
+  if(!locked&&now>=cool&&now-from>=160&&(Math.abs(x-anchor)>=5||now-from>=480)){
+    locked=true;reward=true;cool=now+3000;
+  }
+  return {face:hit,reward}
+ }
+}
+const paws=(()=>{
+ const vid=$('pawVideo'),overlay=$('pawOverlay'),pen=overlay.getContext('2d');
+ const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+ const model='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+ let stream=null,engine=null,loading=null,seq=0,raf=0,last=0,frame=-1,count=0;
+ const say=m=>{$('pawStatus').textContent=m};
+ async function setup(){
+  const {HandLandmarker,FilesetResolver}=await import(base+'/vision_bundle.mjs');
+  const lib=await FilesetResolver.forVisionTasks(base+'/wasm');
+  return HandLandmarker.createFromOptions(lib,{baseOptions:{modelAssetPath:model,delegate:'CPU'},runningMode:'VIDEO',numHands:1,minHandDetectionConfidence:.55,minHandPresenceConfidence:.38,minTrackingConfidence:.4})
+ }
+ function stop(msg='鏡頭已關閉'){
+  seq++;cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());
+  stream=null;vid.srcObject=null;pen.clearRect(0,0,640,480);$('pawStart').disabled=false;$('pawStop').disabled=true;
+  touchUntil=0;lastFace='';tracked=null;earSide=0;earPressure=0;plate=null;emptySince=0;
+  Object.assign(pose,{x:0,y:0,a:0,weight:0,last:0,active:false});say(msg)
+ }
+ async function start(){
+  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){
+   say('請用 SSH 轉發後，以 http://localhost:7700 開啟。');return
+  }
+  let token=++seq;
+  $('pawStart').disabled=true;$('pawStop').disabled=false;
+  say('正在載入手部辨識模型，首次使用需要網路。');
+  let stage='model';
+  try{
+   if(!engine){
+    if(!loading)loading=setup().catch(e=>{loading=null;throw e});
+    engine=await loading;
+   }
+   if(seq!==token)return;
+   stage='camera';say('請允許此分頁使用攝影機。');
+   const cam=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:'user'},audio:false});
+   if(seq!==token){cam.getTracks().forEach(t=>t.stop());return}
+   stream=cam;cam.getVideoTracks()[0].onended=()=>{if(seq===token)stop('鏡頭已中斷，請重新開啟。')};
+   vid.srcObject=cam;await vid.play();if(seq!==token)return;
+   touch=makeTouch();tipUntil=0;frame=-1;last=0;raf=requestAnimationFrame(loop)
+  }catch(e){
+   if(seq===token)stop(stage==='model'?'模型載入失敗。確認網路可連至 jsDelivr 和 Google Storage 後重試，或按手動摸頭。':e.name==='NotAllowedError'?'請在網址列允許攝影機，然後重試。':'無法開啟鏡頭，請關閉其他視訊軟體再試。')
+  }
+ }
+ const layer=document.createElement('canvas');layer.width=640;layer.height=480;
+ const fg=layer.getContext('2d');fg.imageSmoothingEnabled=false;
+ let touch=makeTouch(),lastFace='',tipUntil=0;
+ // Capture once so landmarks, background and foreground use exactly the same frame.
+ function buffer(){
+  const el=document.createElement('canvas');el.width=640;el.height=480;
+  return el.getContext('2d',{willReadFrequently:true})
+ }
+ const camera=buffer(),prior=buffer(),front=buffer();
+ let plate=null,emptySince=0;
+ let tracked=null,seen=-Infinity,earTime=-Infinity;
+ function trackHand(now,hand){
+  if(!hand)return null;
+  const next=hand.map(v=>[v.x*640,v.y*480]);
+  if(tracked&&now-seen<145){
+   next.forEach((q,i)=>{
+    const prev=tracked[i],d=Math.hypot(q[0]-prev[0],q[1]-prev[1]);
+    const alpha=Math.min(1,.52+d/40);
+    q[0]=prev[0]+alpha*(q[0]-prev[0]);q[1]=prev[1]+alpha*(q[1]-prev[1])
+   })
+  }
+  tracked=next;seen=now;return next
+ }
+ function distanceSq(u,v,a,b){
+  const dx=b[0]-a[0],dy=b[1]-a[1];
+  const t=Math.max(0,Math.min(1,((u-a[0])*dx+(v-a[1])*dy)/(dx*dx+dy*dy||1)));
+  return (u-a[0]-dx*t)**2+(v-a[1]-dy*t)**2
+ }
+ function earContact(p,now){
+  let best=null,score=Infinity;
+  for(const side of [-1,1]){
+   const cx=320+side*82,cy=103+(20+catY)*5;
+   const finger=Math.sqrt(Math.min(distanceSq(cx,cy,p[6],p[7]),distanceSq(cx,cy,p[7],p[8])));
+   const thumb=Math.sqrt(distanceSq(cx,cy,p[3],p[4]));
+   const gap=Math.hypot(p[8][0]-p[4][0],p[8][1]-p[4][1]);
+   const margin=side===earSide&&now-earTime<170?12:0;
+   if(finger>35+margin||thumb>53+margin||gap>125+margin)continue;
+   if(finger+thumb<score){score=finger+thumb;best={side,bend:Math.max(1,Math.min(4,Math.round((95-gap)/18)))}}
+  }
+  return best
+ }
+ // Only reorder pixels inside the touched ear. The thumb stays above it.
+ function behindEar(u,v,p,radius){
+  const [hx,hy]=localHead(u,v),i=Math.floor(hy)-15;
+  if(i<0||i>=10)return false;
+  const [left,,width]=earRow(earSide,i);
+  if(hx<left||hx>=left+width)return false;
+  return Math.min(distanceSq(u,v,p[2],p[3]),distanceSq(u,v,p[3],p[4]))>radius*radius
+ }
+ function skinPixel(a,m,limit,delta){
+  if(!m||delta<13)return 0;
+  const range=m>=250?29:m>110?20:13;
+  return a<range*range*limit?255:0
+ }
+ // Follow successive cross-sections from the wrist to the frame edge.
+ // A watch or sleeve may differ from the sampled skin colour.
+ function traceArm(a,wx,wy,dx,dy,w,gain,r,b,l0){
+  const vertical=Math.abs(dy)>=Math.abs(dx),sign=Math.sign(vertical?dy:dx)||1;
+  const length=vertical?480:640,breadth=vertical?640:480;
+  const start=Math.round(vertical?wy:wx),initial=vertical?wx:wy;
+  let center=initial,half=Math.max(5,w*.32*gain);
+  let slope=Math.max(-.8,Math.min(.8,(vertical?dx:dy)/(Math.max(1,Math.abs(vertical?dy:dx)))));
+  const sample=new Uint8Array(breadth);
+  const index=(u,v)=>4*(vertical?v*640+u:u*640+v);
+  for(let d=-Math.floor(w*.14);d<length;d++){
+   const v=start+d*sign;
+   if(v<0||v>=length)continue;
+   const mid=Math.round(center),reach=Math.ceil(w*.92*gain);
+   const lo=Math.max(0,mid-reach),hi=Math.min(breadth-1,mid+reach);
+   if(lo>=hi)break;
+   for(let u=lo;u<=hi;u++){
+    const k=index(u,v),l=(a[k]+2*a[k+1]+a[k+2])/4;
+    const diff=(a[k]-l-r)**2+(a[k+2]-l-b)**2+((l-l0)*.13)**2;
+    const change=plate?Math.max(Math.abs(a[k]-plate[k]),Math.abs(a[k+1]-plate[k+1]),Math.abs(a[k+2]-plate[k+2])):0;
+    sample[u]=plate?(change>32||change>13&&diff<460):diff<340
+   }
+   let best=-Infinity,L=0,R=-1;
+   for(let i=lo;i<=hi;i++){
+    if(!sample[i])continue;
+    const left=i;
+    let right=i;
+    while(++i<=hi&&i-right<=3)if(sample[i])right=i;
+    const size=right-left+1;
+    if(size<w*.15||size>w*1.48*gain)continue;
+    const score=Math.min(size,half*2)-1.7*Math.abs((left+right)/2-center)-.35*Math.abs(size-2*half);
+    if(score>best){best=score;L=left;R=right}
+   }
+   if(best>0){
+    const shift=Math.max(-2,Math.min(2,(L+R)/2-center));
+    slope=.94*slope+.06*shift;center+=shift*.58;
+    half+=.2*(Math.min(w*.69*gain,(R-L+1)/2)-half)
+   }else{
+    slope*=.98;
+    L=Math.round(center-half*.94);R=Math.round(center+half*.94)
+   }
+   // Preserve the centre across a thin band even if it matches the background.
+   const core=half*(d<w*.7?.82:best>0?.62:0);
+   L=Math.max(0,Math.min(L,Math.round(center-core)));
+   R=Math.min(breadth-1,Math.max(R,Math.round(center+core)));
+   for(let u=L;u<=R;u++){
+    if(sample[u]||(core>0&&Math.abs(u-center)<=core))a[index(u,v)+3]=255
+   }
+   center+=slope
+  }
+ }
+ function showHand(p){
+  const dist=(a,b)=>Math.hypot(p[a][0]-p[b][0],p[a][1]-p[b][1]);
+  const unit=Math.max(dist(5,17),dist(0,9)*.84,dist(5,6)*1.45);
+  if(unit<5)return;
+  const w=Math.min(260,unit),gain=(Number($('handWidth').value)||100)/100;
+  const [wx,wy]=p[0],dx=wx-p[9][0],dy=wy-p[9][1];
+  const x=0,y=0,W=640,H=480;
+  prior.clearRect(x,y,W,H);prior.lineCap=prior.lineJoin='round';
+  function stroke(points,width){
+   prior.lineWidth=width;prior.beginPath();prior.moveTo(...points[0]);
+   for(let i=1;i<points.length;i++)prior.lineTo(...points[i]);prior.stroke()
+  }
+  // Three bands constrain the colour search to plausible parts of this hand.
+  for(const [factor,col] of [[1.65,'#444'],[1.06,'#999'],[.66,'#fff']]){
+   prior.fillStyle=prior.strokeStyle=col;
+   const palm=[0,1,2,5,9,13,17,0].map(i=>p[i]);
+   stroke(palm,w*.33*factor*gain);prior.fill();
+   for(const i of [1,5,9,13,17]){
+    const d=w*factor*gain*(i===1?.335:i===17?.222:.263);
+    stroke(p.slice(i,i+3),d);stroke(p.slice(i+2,i+4),d*.88)
+   }
+   stroke([p[0],[(wx+p[9][0])/2,(wy+p[9][1])/2]],w*.69*factor*gain);
+
+  }
+  const src=camera.getImageData(x,y,W,H),a=src.data,m=prior.getImageData(x,y,W,H).data;
+  const red=[],blue=[],lum=[];
+  for(let k=0;k<a.length;k+=28){
+   if(m[k]<250)continue;
+   const l=(a[k]+2*a[k+1]+a[k+2])/4;
+   red.push(a[k]-l);blue.push(a[k+2]-l);lum.push(l)
+  }
+  if(!lum.length)return;
+  function median(v){return v.sort((a,b)=>a-b)[v.length>>1]}
+  const r=median(red),b=median(blue),l0=median(lum);
+  for(let k=0;k<a.length;k+=4){
+   // Even the centre of the hand must pass the foreground test.
+   if(!m[k]){a[k+3]=0;continue}
+   const l=(a[k]+2*a[k+1]+a[k+2])/4;
+   const diff=(a[k]-l-r)**2+(a[k+2]-l-b)**2+((l-l0)*.13)**2;
+   const j=4*((y+Math.floor(k/(4*W)))*640+x+(k/4)%W);
+   const delta=plate?Math.max(Math.abs(a[k]-plate[j]),Math.abs(a[k+1]-plate[j+1]),Math.abs(a[k+2]-plate[j+2])):255;
+   a[k+3]=skinPixel(diff,m[k],gain*gain,delta)
+  }
+  if(!plate||a.some((v,i)=>i%4===3&&v))traceArm(a,wx,wy,dx,dy,w,gain,r,b,l0);
+  // Binary majority filter removes isolated speckles without fading the cat.
+  const mask=new Uint8Array(W*H);
+  for(let i=0;i<mask.length;i++)mask[i]=a[i*4+3];
+  for(let v=1;v<H-1;v++)for(let u=1;u<W-1;u++){
+   const j=v*W+u;
+   if(!m[j*4]&&!mask[j])continue;
+   let sum=0;
+   for(let z=j-W;z<=j+W;z+=W)sum+=mask[z-1]+mask[z]+mask[z+1];
+   a[j*4+3]=sum>=1275?255:0
+  }
+  if(earSide){
+   const radius=Math.min(33,Math.max(7,w*.175*gain));
+   for(let v=Math.max(y,140);v<Math.min(y+H,300);v++){
+    for(let u=Math.max(x,320+earSide*85-85);u<Math.min(x+W,320+earSide*85+85);u++){
+     const k=((v-y)*W+u-x)*4+3;
+     if(a[k]&&behindEar(u+.5,v+.5,p,radius))a[k]=0
+    }
+   }
+  }
+  front.putImageData(src,x,y);
+  fg.drawImage(front.canvas,x,y,W,H,x,y,W,H)
+ }
+ function compose(now,hand){
+  const scale=5,ox=320-81*scale,oy=438-67*scale;
+  // Hold the complete composite across short detection gaps, never score stale points.
+  if(!hand&&tracked&&now-seen<240)return;
+  if(!hand)tracked=null;
+  const p=trackHand(now,hand);
+  const clasp=p&&earContact(p,now);
+  const upright=p&&p[0][1]-p[12][1]>Math.abs(p[12][0]-p[0][0])*1.3&&[8,12,16,20].every(i=>p[i][1]<p[i-2][1]-5);
+  if(p)emptySince=0;
+  else{
+   if(!emptySince)emptySince=now;
+   if(now-emptySince>550){plate=camera.getImageData(0,0,640,480).data;emptySince=now}
+  }
+  if(clasp&&!upright){earSide=clasp.side;earPressure=clasp.bend;earTime=now}
+  else if(!p||now-earTime>165){earSide=0;earPressure=0}
+  let hit='',x=0;
+  if(p){
+   const palm=[0,5,9,13,17].reduce((a,i)=>[a[0]+p[i][0]/5,a[1]+p[i][1]/5],[0,0]);
+   const flat=Math.abs(p[12][0]-p[0][0])>1.15*Math.abs(p[12][1]-p[0][1]);
+   if(flat){
+    const span=Math.min(39,Math.hypot(p[5][0]-p[17][0],p[5][1]-p[17][1])*.38);
+    for(const [u,v] of [palm,p[9],p[10],p[6],p[14],p[11],p[8]]){
+     const [a,b]=localHead(u,v);
+     if(a>=64&&a<=98&&b>=15-span/5&&b<=32){hit='head';x=a;break}
+    }
+   }
+   if(!hit)for(const i of [8,12,16,20,4,7,11,15,19]){
+    const [a,b]=localHead(...p[i]);
+    const h=(Math.abs(a-81)>=17&&Math.abs(a-81)<=25&&b>=22&&b<=32)?'ear':region(a,b);
+    if(h){hit=h;x=a;break}
+   }
+  }
+  if(clasp&&!(hit==='head'&&Math.abs(x-81)<10)){hit='ear';x=81+clasp.side*17}
+  if(upright)hit='';
+  lean(now,hit,x);
+  if(hit){touchFace=hit;touchUntil=now+480}
+  art();
+  fg.drawImage(camera.canvas,0,0);
+  fg.fillStyle='#1e181840';fg.beginPath();fg.ellipse(328,437,125,15,0,0,2*Math.PI);fg.fill();
+  // Snap antialiased pixels created by the leaning head back to opaque pixel art.
+  const pixels=spriteCtx.getImageData(0,0,160,80);
+  for(let i=3;i<pixels.data.length;i+=4)pixels.data[i]=pixels.data[i]>=128?255:0;
+  spriteCtx.putImageData(pixels,0,0);
+  fg.imageSmoothingEnabled=false;fg.drawImage(sprite,ox,oy,800,400);
+  if(p)showHand(p);
+  const response=touch(now,hit,x);
+  if(hit){
+    if(response.reward){
+     if(online&&!busy&&!s.error)pat(seq);
+     else{tipUntil=now+1500;say('摸到了！板子暫時無法接收，請檢查連線。')}
+    }
+  }
+  lastFace=hit;
+  if(now>tipUntil)say(upright?'把手腕移到畫面左邊或右邊，手指橫著朝向小麥。':hit?phrases[hit]:hand?'手掌橫著摸頭，或用指腹輕搔耳根。':plate?'準備好了，伸手摸摸小麥吧。':'先讓手離開畫面一秒，記錄背景。');
+  pen.clearRect(0,0,640,480);pen.drawImage(layer,0,0)
+ }
+ async function pat(token){
+  tipUntil=performance.now()+1800;
+  const before=s.joy,ok=await send('pet');
+  if(seq!==token)return;
+  if(ok){$('pawCount').textContent=++count;say((phrases[touchFace]||'喵～')+'　♥ '+(before>=100?'心情滿分！':'已送出摸摸')+' · +1 XP')}
+  else say('請確認板子連線。')
+ }
+ function loop(now){
+  if(!stream)return;
+  if(vid.readyState>=2&&now-last>=45&&frame!==vid.currentTime){
+    last=now;frame=vid.currentTime;
+    try{
+     camera.setTransform(-1,0,0,1,640,0);camera.drawImage(vid,0,0,640,480);
+     compose(now,engine.detectForVideo(camera.canvas,performance.now()).landmarks[0])
+    }
+    catch(e){console.error(e);stop('辨識中斷，請重新開啟鏡頭。');return}
+  }
+  raf=requestAnimationFrame(loop)
+ }
+ $('pawStart').onclick=start;$('pawStop').onclick=()=>stop();
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+ window.addEventListener('pagehide',()=>stop());
+ all('nav button').forEach(b=>b.addEventListener('click',()=>{if(b.id!=='pawNav')stop()}));
+ return {stop}
+})();
+
+</script></html>

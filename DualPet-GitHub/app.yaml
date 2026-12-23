@@ -1,0 +1,5 @@
+name: DualPetPlus
+description: Focus timer and pet companion on UNO Q
+icon: 🐱
+bricks:
+  - arduino:web_ui
